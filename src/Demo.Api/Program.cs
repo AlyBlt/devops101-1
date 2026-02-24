@@ -11,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connStr = builder.Configuration.GetConnectionString("Postgres");
 if (string.IsNullOrWhiteSpace(connStr))
 {
-    connStr = "Host=localhost;Port=5432;Database=demo;Password=demopass123"; //username eklemek gerekebilir??
+    connStr = "Host:localhost;Port:5432;Database:demo;Password:demopass123"; //username eklemek gerekebilir??
 }
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -24,11 +24,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-app.MapGet("/", () => Results.Ok(new
+app.MapGet("/", (HttpContext context) => Results.Ok(new
 {
     Service = "Demo.Api",
     machine = Environment.MachineName,
-    timeUtc = DateTime.UtcNow
+    Environment = app.Environment.EnvironmentName,
+    timeUtc = DateTime.UtcNow,
+    clientip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown"
 }));
 
 app.MapGet("/health", async (AppDbContext dbContext, CancellationToken ct) =>
